@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feature Roadmap — Q2/Q3 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --border: rgba(0,0,0,0.08);
+    --border-med: rgba(0,0,0,0.14);
+    --text: #1a1916;
+    --text-2: #6b6860;
+    --text-3: #9c9a94;
+    --dev: #2563EB;
+    --dev-light: #dbeafe;
+    --qa: #d97706;
+    --qa-light: #fef3c7;
+    --uat: #059669;
+    --uat-light: #d1fae5;
+    --deploy: #dc2626;
+    --high-bg: #fff1ee; --high-fg: #9a3412;
+    --med-bg: #eff6ff; --med-fg: #1d4ed8;
+    --low-bg: #f0fdf4; --low-fg: #166534;
+    --adhoc-bg: #fdf4ff; --adhoc-fg: #7e22ce;
+    --today: rgba(220,38,38,0.4);
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .page-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px 16px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .page-title { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+  .page-sub { font-size: 12px; color: var(--text-2); margin-top: 2px; font-family: var(--mono); }
+
+  .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .filter-group { display: flex; gap: 4px; }
+  .filter-btn {
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border-med);
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover { background: var(--surface2); color: var(--text); }
+  .filter-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  .btn-adhoc {
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid #7e22ce;
+    background: var(--adhoc-bg);
+    color: var(--adhoc-fg);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-adhoc:hover { background: #ede9fe; }
+  .btn-adhoc.active { background: #7e22ce; color: #fff; }
+
+  .btn-reset {
+    font-family: var(--font);
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border-med);
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+    display: none;
+  }
+  .btn-reset:hover { background: var(--surface2); }
+
+  .main { padding: 24px 32px 48px; }
+
+  .legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    font-size: 12px;
+    color: var(--text-2);
+    align-items: center;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .swatch { width: 22px; height: 8px; border-radius: 2px; }
+  .swatch-line { width: 3px; height: 16px; border-radius: 2px; }
+
+  .grid-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .grid-inner { overflow-x: auto; }
+  .grid-table { min-width: 900px; width: 100%; border-collapse: collapse; }
+
+  .col-label { width: 220px; min-width: 220px; }
+  .col-bars { width: auto; }
+
+  thead tr {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  thead th {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 10px 16px;
+    text-align: left;
+  }
+  thead th.col-bars { padding: 0; }
+
+  .sprint-header-cell { padding: 0; position: relative; }
+  .sprint-header-inner { position: relative; height: 36px; }
+  .sprint-tick {
+    position: absolute;
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--text-3);
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+  }
+  .sprint-tick-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .section-row td {
+    background: var(--surface2);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 7px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .epic-row {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+  }
+  .epic-row:hover { background: #fafaf8; }
+  .epic-row.filtered-out { display: none; }
+  .epic-row.adhoc-row { background: #fdf4ff; }
+  .epic-row.adhoc-row:hover { background: #f5e6ff; }
+
+  .label-cell { padding: 10px 16px; vertical-align: top; }
+  .epic-name { font-size: 12px; font-weight: 500; color: var(--text); line-height: 1.4; }
+  .epic-name.truncated { max-width: 200px; }
+  .sprint-count { font-size: 10px; font-family: var(--mono); color: var(--text-3); margin-top: 3px; }
+
+  .pri-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 10px;
+    margin-top: 4px;
+    letter-spacing: 0.02em;
+  }
+  .pri-High { background: var(--high-bg); color: var(--high-fg); }
+  .pri-Medium { background: var(--med-bg); color: var(--med-fg); }
+  .pri-Low { background: var(--low-bg); color: var(--low-fg); }
+  .pri-adhoc { background: var(--adhoc-bg); color: var(--adhoc-fg); }
+
+  .bars-cell { padding: 0; position: relative; vertical-align: middle; }
+  .bars-inner { position: relative; height: 56px; }
+
+  .bar {
+    position: absolute;
+    height: 9px;
+    border-radius: 3px;
+    transition: opacity 0.15s;
+  }
+  .bar.dev { background: var(--dev); top: 10px; }
+  .bar.qa  { background: var(--qa);  top: 24px; }
+  .bar.uat { background: var(--uat); top: 38px; }
+
+  .deploy-pin {
+    position: absolute;
+    width: 2px;
+    height: 40px;
+    top: 8px;
+    background: var(--deploy);
+    border-radius: 1px;
+  }
+  .deploy-lbl {
+    position: absolute;
+    top: 50px;
+    font-size: 9px;
+    font-family: var(--mono);
+    color: var(--deploy);
+    white-space: nowrap;
+    transform: translateX(-50%);
+    font-weight: 500;
+  }
+
+  .today-vline {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1.5px;
+    background: var(--today);
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .sprint-vline {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--border);
+    pointer-events: none;
+  }
+
+  /* month labels row */
+  .months-row td { padding: 6px 0 6px 16px; }
+  .months-inner { position: relative; height: 18px; }
+  .month-lbl {
+    position: absolute;
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--text-3);
+    top: 0;
+  }
+
+  /* Tooltip */
+  .tt {
+    position: fixed;
+    background: var(--surface);
+    border: 1px solid var(--border-med);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12px;
+    pointer-events: none;
+    z-index: 999;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    max-width: 260px;
+    display: none;
+  }
+  .tt-title { font-weight: 600; font-size: 13px; color: var(--text); margin-bottom: 8px; line-height: 1.3; }
+  .tt-row { display: flex; justify-content: space-between; gap: 20px; margin-top: 4px; font-size: 11px; }
+  .tt-key { color: var(--text-2); }
+  .tt-val { color: var(--text); font-weight: 500; font-family: var(--mono); }
+  .tt-deploy { color: var(--deploy); }
+
+  /* Impact banner */
+  .impact-banner {
+    display: none;
+    background: #fdf4ff;
+    border: 1px solid #c084fc;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .impact-banner.show { display: block; }
+  .impact-title { font-weight: 600; color: #7e22ce; margin-bottom: 4px; font-size: 13px; }
+  .impact-body { color: var(--text-2); }
+  .impact-body strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div>
+    <div class="page-title">Feature Roadmap</div>
+    <div class="page-sub">Jun 11 – Sep 23, 2026 · 2-week sprints · Dev → QA → UAT → Deploy</div>
+  </div>
+  <div class="header-right">
+    <div class="filter-group">
+      <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn" onclick="setFilter('High',this)">High</button>
+      <button class="filter-btn" onclick="setFilter('Medium',this)">Medium</button>
+      <button class="filter-btn" onclick="setFilter('Low',this)">Low</button>
+    </div>
+    <button class="btn-adhoc" id="adhocBtn" onclick="toggleAdhoc()">+ Ad-hoc request</button>
+    <button class="btn-reset" id="resetBtn" onclick="resetAdhoc()">✕ Remove ad-hoc</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="legend">
+    <span class="legend-item"><span class="swatch" style="background:var(--dev)"></span>Dev</span>
+    <span class="legend-item"><span class="swatch" style="background:var(--qa)"></span>QA</span>
+    <span class="legend-item"><span class="swatch" style="background:var(--uat)"></span>UAT</span>
+    <span class="legend-item"><span class="swatch-line" style="background:var(--deploy)"></span>Deploy</span>
+    <span class="legend-item"><span class="swatch-line" style="background:var(--today); width:2px;"></span>Today</span>
+    <span style="margin-left:auto; font-size:11px; color:var(--text-3);">Hover any row for exact dates</span>
+  </div>
+
+  <div class="impact-banner" id="impactBanner">
+    <div class="impact-title">⚡ Ad-hoc impact: "Urgent Pricing Engine Fix"</div>
+    <div class="impact-body">
+      This request was inserted after Sprint 2 (High priority). All downstream Epics shifted by <strong>2 weeks</strong>.
+      Epics originally deploying before <strong>Aug 6</strong> now deploy <strong>~Aug 20</strong> or later.
+      Scroll down to see the ripple effect on Medium and Low priority items.
+    </div>
+  </div>
+
+  <div class="grid-wrap">
+    <div class="grid-inner">
+      <table class="grid-table" id="gridTable">
+        <thead>
+          <tr>
+            <th class="col-label">Epic</th>
+            <th class="sprint-header-cell col-bars">
+              <div class="sprint-header-inner" id="sprintHeader"></div>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="gridBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="tt" id="tooltip"></div>
+
+<script>
+const START = new Date('2026-06-11');
+const TOTAL_DAYS = 105;
+const SPRINT = 14;
+const QA_DAYS = 7;
+const UAT_DAYS = 7;
+const TODAY = new Date('2026-05-29');
+
+let barAreaWidth = 0;
+
+function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate()+n); return r; }
+function nextWed(d) { const r = new Date(d); while(r.getDay()!==3) r.setDate(r.getDate()+1); return r; }
+function fmt(d) { return d.toLocaleDateString('en-US',{month:'short',day:'numeric'}); }
+function dayOff(d) { return (d - START)/86400000; }
+function pct(d) { return Math.max(0, (dayOff(d)/TOTAL_DAYS)*100); }
+
+function calcDates(sprints, devStart) {
+  const devEnd  = addDays(devStart, sprints * SPRINT);
+  const qaStart = addDays(devEnd, -Math.floor(SPRINT/2));
+  const qaEnd   = addDays(qaStart, QA_DAYS);
+  const uatStart= qaEnd;
+  const uatEnd  = addDays(uatStart, UAT_DAYS);
+  const deploy  = nextWed(uatEnd);
+  return { devStart, devEnd, qaStart, qaEnd, uatStart, uatEnd, deploy };
+}
+
+const EPICS_BASE = [
+  { name:'Remove Quote Name field validation', pri:'High', sprints:1 },
+  { name:'Master Quote Workflow: Quote Sharing for Customers Without Related Opportunities in GRIDS', pri:'High', sprints:2 },
+  { name:'Nested Sections within Sections', pri:'High', sprints:2 },
+  { name:'Bulk Pricing Actions with Sortable Columns', pri:'High', sprints:2 },
+  { name:'Submittals — Phase III', pri:'Medium', sprints:2 },
+  { name:'New Ship-to Request from H+ — Request Credit Line / Lien Details', pri:'Medium', sprints:2 },
+  { name:'Auto-Archive Workflow → Trigger Awardal Process in GRIDS', pri:'Medium', sprints:1 },
+  { name:'Assign Items to Future EOP', pri:'Medium', sprints:1 },
+  { name:'Inside Sales Flexibility During Sharing', pri:'Medium', sprints:1 },
+  { name:'Make PO# Editable — assign PO to all orders; lock if "True"', pri:'Medium', sprints:1 },
+  { name:'GM% Supervisor Approval Workflow', pri:'Low', sprints:1 },
+  { name:'Create New Kit on H+', pri:'Low', sprints:2 },
+  { name:'Make Ship-to Searchable and Display Ship-to Seq # in Results', pri:'Low', sprints:1 },
+];
+
+const ADHOC = { name:'Urgent Pricing Engine Fix (Ad-hoc)', pri:'High', sprints:1, adhoc:true };
+
+let showAdhoc = false;
+let currentFilter = 'all';
+
+function buildSchedule(list) {
+  let cursor = new Date(START);
+  return list.map((e,i) => {
+    const dates = calcDates(e.sprints, new Date(cursor));
+    cursor = addDays(cursor, SPRINT);
+    return {...e, ...dates};
+  });
+}
+
+function getList() {
+  if (!showAdhoc) return EPICS_BASE;
+  return [...EPICS_BASE.slice(0,2), ADHOC, ...EPICS_BASE.slice(2)];
+}
+
+function renderSprintHeader() {
+  const el = document.getElementById('sprintHeader');
+  let html = '';
+  for (let s=0; s*SPRINT <= TOTAL_DAYS; s++) {
+    const d = addDays(START, s*SPRINT);
+    const x = pct(d);
+    if (x > 100) break;
+    html += `<span class="sprint-tick-line" style="left:${x}%"></span>`;
+    html += `<span class="sprint-tick" style="left:calc(${x}% + 4px)">S${s+1} ${fmt(d)}</span>`;
+  }
+  el.innerHTML = html;
+}
+
+function renderGrid() {
+  const scheduled = buildSchedule(getList());
+  const tbody = document.getElementById('gridBody');
+  const groups = [
+    { label:'High priority', key:'High' },
+    { label:'Medium priority', key:'Medium' },
+    { label:'Low priority', key:'Low' },
+  ];
+
+  const todayX = pct(TODAY);
+
+  let html = '';
+  for (const g of groups) {
+    if (currentFilter !== 'all' && currentFilter !== g.key) continue;
+    html += `<tr class="section-row"><td colspan="2">${g.label}</td></tr>`;
+    const items = scheduled.filter(e => e.pri === g.key);
+    for (const e of items) {
+      const devX  = pct(e.devStart);
+      const devW  = pct(e.devEnd) - devX;
+      const qaX   = pct(e.qaStart);
+      const qaW   = pct(e.qaEnd) - qaX;
+      const uatX  = pct(e.uatStart);
+      const uatW  = pct(e.uatEnd) - uatX;
+      const depX  = pct(e.deploy);
+      const shortName = e.name.length > 46 ? e.name.slice(0,46)+'…' : e.name;
+      const badgeCls = e.adhoc ? 'pri-adhoc' : `pri-${e.pri}`;
+      const badgeTxt = e.adhoc ? `${e.pri} · Ad-hoc` : e.pri;
+      const rowClass = e.adhoc ? 'epic-row adhoc-row' : 'epic-row';
+      const dataStr = encodeURIComponent(JSON.stringify({
+        name: e.name, pri: e.pri, sprints: e.sprints,
+        devStart: e.devStart, devEnd: e.devEnd,
+        qaStart: e.qaStart, qaEnd: e.qaEnd,
+        uatStart: e.uatStart, uatEnd: e.uatEnd,
+        deploy: e.deploy
+      }));
+      html += `<tr class="${rowClass}" data-pri="${e.pri}">
+        <td class="label-cell">
+          <div class="epic-name">${shortName}</div>
+          <div class="sprint-count">${e.sprints} sprint${e.sprints>1?'s':''}</div>
+          <span class="pri-badge ${badgeCls}">${badgeTxt}</span>
+        </td>
+        <td class="bars-cell"
+          onmouseenter="showTip(event,'${dataStr}')"
+          onmousemove="moveTip(event)"
+          onmouseleave="hideTip()">
+          <div class="bars-inner">
+            ${sprintLines()}
+            ${todayX>=0&&todayX<=100?`<div class="today-vline" style="left:${todayX}%"></div>`:''}
+            ${devW>0?`<div class="bar dev" style="left:${devX}%;width:${devW}%"></div>`:''}
+            ${qaW>0?`<div class="bar qa" style="left:${qaX}%;width:${qaW}%"></div>`:''}
+            ${uatW>0?`<div class="bar uat" style="left:${uatX}%;width:${uatW}%"></div>`:''}
+            ${depX<=102?`<div class="deploy-pin" style="left:${depX}%"></div><div class="deploy-lbl" style="left:${depX}%">${fmt(e.deploy)}</div>`:''}
+          </div>
+        </td>
+      </tr>`;
+    }
+  }
+
+  // Month labels row
+  html += `<tr><td></td><td><div class="months-inner">`;
+  for (let m=0; m<=3; m++) {
+    const d = new Date(START);
+    d.setMonth(d.getMonth()+m);
+    const x = pct(d);
+    if (x>=0&&x<=100) {
+      html += `<span class="month-lbl" style="left:${x}%">${d.toLocaleDateString('en-US',{month:'short',year:'2-digit'})}</span>`;
+    }
+  }
+  html += `</div></td></tr>`;
+
+  tbody.innerHTML = html;
+}
+
+function sprintLines() {
+  let h = '';
+  for (let s=0; s*SPRINT<=TOTAL_DAYS; s++) {
+    const x = pct(addDays(START, s*SPRINT));
+    if (x>100) break;
+    h += `<div class="sprint-vline" style="left:${x}%"></div>`;
+  }
+  return h;
+}
+
+function showTip(e, encoded) {
+  const d = JSON.parse(decodeURIComponent(encoded));
+  const tip = document.getElementById('tooltip');
+  tip.innerHTML = `<div class="tt-title">${d.name}</div>
+    <div class="tt-row"><span class="tt-key">Dev</span><span class="tt-val">${fmt(new Date(d.devStart))} – ${fmt(new Date(d.devEnd))}</span></div>
+    <div class="tt-row"><span class="tt-key">QA</span><span class="tt-val">${fmt(new Date(d.qaStart))} – ${fmt(new Date(d.qaEnd))}</span></div>
+    <div class="tt-row"><span class="tt-key">UAT</span><span class="tt-val">${fmt(new Date(d.uatStart))} – ${fmt(new Date(d.uatEnd))}</span></div>
+    <div class="tt-row"><span class="tt-key">Deploy</span><span class="tt-val tt-deploy">${fmt(new Date(d.deploy))}</span></div>
+    <div class="tt-row"><span class="tt-key">Sprints</span><span class="tt-val">${d.sprints}</span></div>`;
+  tip.style.display = 'block';
+  moveTip(e);
+}
+function moveTip(e) {
+  const tip = document.getElementById('tooltip');
+  tip.style.left = (e.clientX+16)+'px';
+  tip.style.top  = (e.clientY-8)+'px';
+}
+function hideTip() { document.getElementById('tooltip').style.display='none'; }
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGrid();
+}
+
+function toggleAdhoc() {
+  showAdhoc = true;
+  document.getElementById('adhocBtn').classList.add('active');
+  document.getElementById('resetBtn').style.display = 'inline-block';
+  document.getElementById('impactBanner').classList.add('show');
+  renderGrid();
+}
+
+function resetAdhoc() {
+  showAdhoc = false;
+  document.getElementById('adhocBtn').classList.remove('active');
+  document.getElementById('resetBtn').style.display = 'none';
+  document.getElementById('impactBanner').classList.remove('show');
+  renderGrid();
+}
+
+renderSprintHeader();
+renderGrid();
+</script>
+</body>
+</html>

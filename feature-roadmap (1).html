@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feature Roadmap — Q2/Q3 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f4f0;--surface:#fff;--surface2:#f0ede8;--surface3:#e8e5df;
+  --border:rgba(0,0,0,0.07);--border-med:rgba(0,0,0,0.13);
+  --text:#181714;--text2:#6b6860;--text3:#9c9a94;
+  --dev:#2563EB;--qa:#d97706;--uat:#059669;--deploy:#dc2626;
+  --today:rgba(220,38,38,0.35);--infra:#7c3aed;
+  --conflict:#fee2e2;--conflict-border:#fca5a5;
+  --high-bg:#fff1ee;--high-fg:#9a3412;
+  --med-bg:#eff6ff;--med-fg:#1d4ed8;
+  --low-bg:#f0fdf4;--low-fg:#166534;
+  --adhoc-bg:#fdf4ff;--adhoc-fg:#7e22ce;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+  --radius:10px;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;user-select:none}
+
+.hdr{position:sticky;top:0;z-index:60;background:var(--surface);border-bottom:1px solid var(--border);padding:16px 28px 12px;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.hdr h1{font-size:17px;font-weight:600;letter-spacing:-.02em}
+.hdr p{font-size:11px;color:var(--text2);font-family:var(--mono);margin-top:2px}
+.hdr-right{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{font-family:var(--font);font-size:12px;font-weight:500;padding:5px 13px;border-radius:20px;border:1px solid var(--border-med);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s}
+.btn:hover{background:var(--surface2);color:var(--text)}
+.btn.on{background:var(--text);color:#fff;border-color:var(--text)}
+.btn-adhoc{border-color:#7e22ce;background:var(--adhoc-bg);color:var(--adhoc-fg)}
+.btn-adhoc:hover{background:#ede9fe}
+.btn-adhoc.on{background:#7e22ce;color:#fff}
+.btn-reset{border-color:#dc2626;color:#dc2626;display:none}
+.btn-reset:hover{background:#fff1ee}
+.btn-undo{border-color:#0891b2;color:#0891b2;display:none}
+.btn-undo:hover{background:#e0f2fe}
+
+.main{padding:20px 28px 60px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:16px;font-size:11.5px;color:var(--text2);align-items:center}
+.li{display:flex;align-items:center;gap:5px}
+.sw{width:22px;height:8px;border-radius:2px}
+.sw-line{width:3px;height:16px;border-radius:2px}
+
+.conflict-banner{display:none;background:#fff7ed;border:1px solid #fdba74;border-radius:var(--radius);padding:10px 14px;margin-bottom:12px;font-size:12px;color:#9a3412}
+.conflict-banner.show{display:block}
+
+.banner{display:none;background:var(--adhoc-bg);border:1px solid #c084fc;border-radius:var(--radius);padding:12px 16px;margin-bottom:14px;font-size:12.5px;line-height:1.5}
+.banner.show{display:block}
+.banner-title{font-weight:600;color:#7e22ce;margin-bottom:3px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.grid-scroll{overflow-x:auto}
+.grid{min-width:900px;width:100%;border-collapse:collapse}
+
+.spr-hdr-cell{background:var(--surface2);border-bottom:1px solid var(--border);padding:0;height:32px;position:relative}
+.sec-row td{background:var(--surface3);font-size:10.5px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;padding:6px 14px;border-top:1px solid var(--border)}
+
+.erow{border-bottom:1px solid var(--border);transition:background .1s}
+.erow:hover{background:#fafaf8}
+.erow.dragging{background:#f0f9ff;opacity:.85}
+.erow.conflict{background:var(--conflict)}
+.erow.adhoc-row{background:var(--adhoc-bg)}
+.erow.adhoc-row:hover{background:#f3e8ff}
+
+.lcell{padding:9px 14px;vertical-align:top;width:210px;min-width:210px}
+.ename{font-size:12px;font-weight:500;color:var(--text);line-height:1.35}
+.emeta{font-size:10px;font-family:var(--mono);color:var(--text3);margin-top:3px}
+.badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;margin-top:4px;letter-spacing:.02em}
+.b-High{background:var(--high-bg);color:var(--high-fg)}
+.b-Medium{background:var(--med-bg);color:var(--med-fg)}
+.b-Low{background:var(--low-bg);color:var(--low-fg)}
+.b-adhoc{background:var(--adhoc-bg);color:var(--adhoc-fg)}
+.b-Infra{background:#ede9fe;color:#5b21b6}
+
+.bcell{padding:0;position:relative;vertical-align:top;cursor:grab}
+.bcell:active{cursor:grabbing}
+.binner{position:relative;height:62px;width:100%}
+
+.spr-grid-line{position:absolute;top:0;bottom:0;width:1px;background:rgba(0,0,0,0.06);pointer-events:none}
+.today-line{position:absolute;top:0;bottom:0;width:2px;background:var(--today);pointer-events:none;z-index:3}
+
+.bar-dev{position:absolute;top:8px;height:11px;border-radius:3px;background:var(--dev);min-width:2px;transition:left .15s,width .15s}
+.bar-qa {position:absolute;top:25px;height:11px;border-radius:3px;background:var(--qa);min-width:2px;transition:left .15s,width .15s}
+.bar-uat{position:absolute;top:42px;height:11px;border-radius:3px;background:var(--uat);min-width:2px;transition:left .15s,width .15s}
+
+/* Drag ghost overlay */
+.drag-ghost{position:absolute;top:0;bottom:0;background:rgba(37,99,235,0.12);border:2px dashed #2563EB;border-radius:4px;pointer-events:none;z-index:10;transition:left .05s}
+
+.deploy-pin{position:absolute;top:4px;width:2px;height:46px;border-radius:1px;background:var(--deploy);z-index:2;transition:left .15s}
+.deploy-lbl{position:absolute;top:52px;font-size:9px;font-family:var(--mono);color:var(--deploy);white-space:nowrap;transform:translateX(-50%);font-weight:500;z-index:2;transition:left .15s}
+
+.conflict-stripe{position:absolute;top:0;bottom:0;left:0;right:0;background:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(220,38,38,0.06) 4px,rgba(220,38,38,0.06) 8px);pointer-events:none;z-index:1}
+
+.month-row td{padding:5px 0 5px 14px;background:var(--surface2);position:relative}
+.month-inner{position:relative;height:14px}
+.month-lbl{position:absolute;font-size:10px;font-family:var(--mono);color:var(--text3);top:0}
+
+.drag-hint{font-size:11px;color:var(--text3);margin-bottom:10px;display:flex;align-items:center;gap:5px}
+
+.tt{position:fixed;background:var(--surface);border:1px solid var(--border-med);border-radius:var(--radius);padding:12px 14px;font-size:12px;pointer-events:none;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.12);max-width:270px;display:none}
+.tt-title{font-weight:600;font-size:13px;margin-bottom:8px;line-height:1.3;color:var(--text)}
+.tt-row{display:flex;justify-content:space-between;gap:16px;margin-top:4px;font-size:11px}
+.tt-k{color:var(--text2);display:flex;align-items:center;gap:4px}
+.tt-v{color:var(--text);font-weight:500;font-family:var(--mono)}
+.tt-dep{color:var(--deploy)}
+.tt-dot{display:inline-block;width:8px;height:8px;border-radius:2px;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div>
+    <h1>Feature Roadmap — Q2/Q3 2026</h1>
+    <p>Jun 11 – Nov 2026 · 2-week sprints · Drag epics to reschedule</p>
+  </div>
+  <div class="hdr-right">
+    <button class="btn on" onclick="setFilter('all',this)">All</button>
+    <button class="btn"    onclick="setFilter('High',this)">High</button>
+    <button class="btn"    onclick="setFilter('Medium',this)">Medium</button>
+    <button class="btn"    onclick="setFilter('Low',this)">Low</button>
+    <button class="btn btn-undo" id="undoBtn" onclick="undoLast()">↩ Undo</button>
+    <button class="btn btn-adhoc" id="adhocBtn" onclick="toggleAdhoc()">+ Ad-hoc request</button>
+    <button class="btn btn-reset" id="resetBtn" onclick="resetAdhoc()">✕ Remove ad-hoc</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="legend">
+    <span class="li"><span class="sw" style="background:var(--dev)"></span>Dev</span>
+    <span class="li"><span class="sw" style="background:var(--qa)"></span>QA</span>
+    <span class="li"><span class="sw" style="background:var(--uat)"></span>UAT</span>
+    <span class="li"><span class="sw-line" style="background:var(--deploy)"></span>Deploy</span>
+    <span class="li"><span class="sw-line" style="background:var(--today);width:2px"></span>Today</span>
+    <span class="li" style="margin-left:8px"><span class="sw" style="background:var(--conflict-border);border-radius:2px"></span><span style="color:#9a3412">Conflict (&gt;2 epics)</span></span>
+    <span style="margin-left:auto;font-size:11px;color:var(--text3)">Drag any bar to reschedule · Hover for dates</span>
+  </div>
+
+  <div class="conflict-banner" id="conflictBanner"></div>
+
+  <div class="banner" id="banner">
+    <div class="banner-title">⚡ Ad-hoc impact: "Emergency Checkout Fix"</div>
+    Inserted after Sprint 1. All downstream epics shift by 1 sprint (~2 weeks).
+  </div>
+
+  <div class="card">
+    <div class="grid-scroll" id="gridScroll">
+      <table class="grid" id="mainGrid">
+        <thead>
+          <tr>
+            <th style="background:var(--surface2);border-bottom:1px solid var(--border);padding:10px 14px;font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;text-align:left;width:210px;min-width:210px">Epic</th>
+            <th class="spr-hdr-cell" id="sprHdrCell"></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<div class="tt" id="tt"></div>
+
+<script>
+const START_DATE    = new Date('2026-06-11T00:00:00');
+const TODAY_DATE    = new Date('2026-06-04T00:00:00');
+const SPR_DAYS      = 14;
+const QA_DAYS       = 7;
+const UAT_DAYS      = 7;
+const TOTAL_SPRINTS = 15; // extra room for dragging forward
+const TOTAL_DAYS    = TOTAL_SPRINTS * SPR_DAYS;
+const MAX_PER_SPRINT = 2;
+
+function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r}
+function nextWed(d){const r=new Date(d);while(r.getDay()!==3)r.setDate(r.getDate()+1);return r}
+function fmt(d){return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}
+function toLeft(d){return((new Date(d)-START_DATE)/86400000/TOTAL_DAYS)*100}
+function toWidth(days){return(days/TOTAL_DAYS)*100}
+function sprintStartDate(n){return addDays(START_DATE,(n-1)*SPR_DAYS)}
+function dateToSprint(d){return Math.max(1,Math.round(((new Date(d)-START_DATE)/86400000)/SPR_DAYS)+1)}
+
+function calcPhases(sprintNum, devSprints){
+  const devStart   = sprintStartDate(sprintNum);
+  const devEnd     = addDays(devStart, devSprints*SPR_DAYS);
+  const qaStart    = addDays(devEnd,-7);
+  const qaEnd      = addDays(qaStart,QA_DAYS);
+  const uatStart   = qaEnd;
+  const uatEnd     = addDays(uatStart,UAT_DAYS);
+  const deployDate = nextWed(uatEnd);
+  return{devStart,devEnd,qaStart,qaEnd,uatStart,uatEnd,deployDate};
+}
+
+// ── EPICS STATE ───────────────────────────────────────────────────────────────
+let epics = [
+  {id:0,  pri:'High',   name:'Remove Quote Name Field Validation',                                                  sprints:1, s:1},
+  {id:1,  pri:'High',   name:'Master Quote Workflow: Quote Sharing for Customers Without Related Opportunities',     sprints:2, s:1},
+  {id:2,  pri:'High',   name:'UI Adjustments — Fix Jumpiness',                                                      sprints:1, s:3},
+  {id:3,  pri:'High',   name:'Nested Sections within Sections',                                                     sprints:2, s:3},
+  {id:4,  pri:'High',   name:'Bulk Pricing Actions with Sortable Columns',                                          sprints:2, s:4},
+  {id:5,  pri:'Medium', name:'Submittals — Phase III',                                                              sprints:2, s:5},
+  {id:6,  pri:'Medium', name:'New Ship-to Request from H+ — Request Credit Line / Lien Details',                   sprints:2, s:6},
+  {id:7,  pri:'Medium', name:'Auto-Archive Workflow → Trigger Awardal Process in GRIDS',                           sprints:1, s:7},
+  {id:8,  pri:'Medium', name:'Assign Items to Future EOP',                                                          sprints:1, s:8},
+  {id:9,  pri:'Medium', name:'Inside Sales Flexibility During Sharing',                                             sprints:1, s:8},
+  {id:10, pri:'Medium', name:'Make PO# Editable — assign PO to all orders; lock if "True"',                        sprints:1, s:9},
+  {id:11, pri:'Low',    name:'GM% Supervisor Approval Workflow',                                                    sprints:1, s:9},
+  {id:12, pri:'Low',    name:'Create New Kit on H+',                                                               sprints:2, s:10},
+  {id:13, pri:'Low',    name:'Make Ship-to Searchable and Display Ship-to Seq # in Results',                        sprints:1, s:10},
+  {id:14, pri:'Infra',  name:'Infrastructure & Improvements',                                                       sprints:TOTAL_SPRINTS, s:1, isInfra:true},
+  {id:15, pri:'Infra',  name:'Bug Fixes & Hotfixes',                                                                sprints:TOTAL_SPRINTS, s:1, isInfra:true},
+];
+
+const ADHOC = {id:99, pri:'High', name:'Emergency Checkout Fix (Ad-hoc)', sprints:1, s:2, isAdhoc:true};
+
+let showAdhoc    = false;
+let activeFilter = 'all';
+let history      = []; // for undo
+
+function getEpics(){
+  if(!showAdhoc) return epics;
+  return [...epics, ADHOC];
+}
+
+// ── CONFLICT DETECTION ────────────────────────────────────────────────────────
+function getConflicts(){
+  const all = getEpics().filter(e=>!e.isInfra);
+  const sprintCount = {};
+  all.forEach(e=>{
+    for(let sp=e.s; sp<e.s+e.sprints; sp++){
+      sprintCount[sp] = (sprintCount[sp]||0)+1;
+    }
+  });
+  const conflictSprints = new Set(Object.keys(sprintCount).filter(k=>sprintCount[k]>MAX_PER_SPRINT).map(Number));
+  return conflictSprints;
+}
+
+function isConflicted(e, conflicts){
+  if(e.isInfra) return false;
+  for(let sp=e.s; sp<e.s+e.sprints; sp++){
+    if(conflicts.has(sp)) return true;
+  }
+  return false;
+}
+
+// ── DRAG STATE ────────────────────────────────────────────────────────────────
+let drag = null; // {epicId, startX, startSprint, barCellRect, ghostEl, rowEl}
+
+function onBarMouseDown(ev, epicId){
+  if(ev.button!==0) return;
+  const e = getEpics().find(x=>x.id===epicId);
+  if(!e || e.isInfra) return;
+
+  ev.preventDefault();
+  hideTT();
+
+  const row  = document.getElementById('row-'+epicId);
+  const cell = document.getElementById('bcell-'+epicId);
+  const rect = cell.getBoundingClientRect();
+
+  // Create ghost
+  const ghost = document.createElement('div');
+  ghost.className = 'drag-ghost';
+  const devLeft  = toLeft(sprintStartDate(e.s));
+  const devWidth = toWidth(e.sprints * SPR_DAYS);
+  ghost.style.left  = devLeft+'%';
+  ghost.style.width = devWidth+'%';
+  cell.querySelector('.binner').appendChild(ghost);
+
+  drag = { epicId, startX:ev.clientX, startSprint:e.s, barCellRect:rect, ghostEl:ghost, rowEl:row, cellWidth:rect.width };
+
+  row.classList.add('dragging');
+  document.addEventListener('mousemove', onMouseMove);
+  document.addEventListener('mouseup',   onMouseUp);
+}
+
+function onMouseMove(ev){
+  if(!drag) return;
+  const dx       = ev.clientX - drag.startX;
+  const pctMoved = dx / drag.cellWidth;
+  const sprintsMoved = Math.round(pctMoved * TOTAL_SPRINTS);
+  const newSprint = Math.max(1, drag.startSprint + sprintsMoved);
+
+  const e = getEpics().find(x=>x.id===drag.epicId);
+  const devLeft  = toLeft(sprintStartDate(newSprint));
+  const devWidth = toWidth(e.sprints * SPR_DAYS);
+  drag.ghostEl.style.left  = devLeft+'%';
+  drag.ghostEl.style.width = devWidth+'%';
+  drag.ghostEl.dataset.targetSprint = newSprint;
+}
+
+function onMouseUp(){
+  if(!drag) return;
+  document.removeEventListener('mousemove', onMouseMove);
+  document.removeEventListener('mouseup',   onMouseUp);
+
+  const targetSprint = parseInt(drag.ghostEl.dataset.targetSprint||drag.startSprint);
+  const epicId = drag.epicId;
+
+  // Save history
+  const e = epics.find(x=>x.id===epicId);
+  if(e && targetSprint !== drag.startSprint){
+    history.push({epicId, prevSprint: drag.startSprint});
+    if(e) e.s = targetSprint;
+    document.getElementById('undoBtn').style.display='inline-block';
+  }
+
+  drag.rowEl.classList.remove('dragging');
+  drag.ghostEl.remove();
+  drag = null;
+
+  renderGrid();
+}
+
+function undoLast(){
+  if(!history.length) return;
+  const last = history.pop();
+  const e = epics.find(x=>x.id===last.epicId);
+  if(e) e.s = last.prevSprint;
+  if(!history.length) document.getElementById('undoBtn').style.display='none';
+  renderGrid();
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function renderSprintHeader(){
+  const cell = document.getElementById('sprHdrCell');
+  let html='';
+  for(let i=0;i<TOTAL_SPRINTS;i++){
+    const x=(i/TOTAL_SPRINTS)*100;
+    const d=sprintStartDate(i+1);
+    html+=`<div style="position:absolute;left:${x}%;top:0;bottom:0;width:1px;background:rgba(0,0,0,0.12)"></div>`;
+    html+=`<span style="position:absolute;left:calc(${x}% + 3px);top:50%;transform:translateY(-50%);font-size:10px;font-family:var(--mono);color:var(--text3);white-space:nowrap">S${i+1} ${fmt(d)}</span>`;
+  }
+  cell.innerHTML=html;
+}
+
+function renderGrid(){
+  const all      = getEpics();
+  const conflicts = getConflicts();
+  const todayLeft = toLeft(TODAY_DATE);
+
+  // Conflict banner
+  const cBanner = document.getElementById('conflictBanner');
+  if(conflicts.size>0){
+    const spList = [...conflicts].sort((a,b)=>a-b).map(s=>`S${s}`).join(', ');
+    cBanner.textContent = `⚠️ Sprint conflict: ${spList} ${conflicts.size>1?'have':'has'} more than 2 epics running. Rows are highlighted in red.`;
+    cBanner.classList.add('show');
+  } else {
+    cBanner.classList.remove('show');
+  }
+
+  // Precompute sprint lines
+  let sprintLinesHTML='';
+  for(let i=0;i<=TOTAL_SPRINTS;i++){
+    const x=(i/TOTAL_SPRINTS)*100;
+    sprintLinesHTML+=`<div class="spr-grid-line" style="left:${x}%"></div>`;
+  }
+  const todayHTML=(todayLeft>=0&&todayLeft<=100)?`<div class="today-line" style="left:${todayLeft}%"></div>`:'';
+
+  const SECTIONS=[
+    {label:'High Priority',               key:'High'},
+    {label:'Medium Priority',             key:'Medium'},
+    {label:'Low Priority',                key:'Low'},
+    {label:'Infrastructure & Improvements',key:'Infra'},
+  ];
+
+  let html='';
+  for(const sec of SECTIONS){
+    if(activeFilter!=='all'&&activeFilter!==sec.key&&sec.key!=='Infra') continue;
+    const items=all.filter(e=>e.pri===sec.key);
+    if(!items.length) continue;
+
+    html+=`<tr class="sec-row"><td colspan="2">${sec.label}</td></tr>`;
+
+    for(const e of items){
+      const ph=calcPhases(e.s,e.sprints);
+      const devLeft  = toLeft(ph.devStart);
+      const devWidth = toWidth(e.sprints*SPR_DAYS);
+      const qaLeft   = toLeft(ph.qaStart);
+      const qaWidth  = toWidth(QA_DAYS);
+      const uatLeft  = toLeft(ph.uatStart);
+      const uatWidth = toWidth(UAT_DAYS);
+      const depLeft  = toLeft(ph.deployDate);
+
+      const badgeCls = e.isAdhoc?'b-adhoc':e.isInfra?'b-Infra':`b-${e.pri}`;
+      const badgeTxt = e.isAdhoc?`${e.pri} · Ad-hoc`:e.isInfra?'Infra':e.pri;
+      const endSpr   = e.s+e.sprints-1;
+      const shortName= e.name.length>44?e.name.slice(0,44)+'…':e.name;
+      const conflicted= isConflicted(e,conflicts);
+
+      const rowCls=['erow', e.isAdhoc?'adhoc-row':'', conflicted?'conflict':''].filter(Boolean).join(' ');
+
+      const ttData=encodeURIComponent(JSON.stringify({
+        name:e.name, pri:e.isAdhoc?'Ad-hoc':e.isInfra?'Infra':e.pri,
+        startSpr:e.s, endSpr, sprints:e.sprints,
+        devStart:ph.devStart, devEnd:ph.devEnd,
+        qaStart:ph.qaStart,   qaEnd:ph.qaEnd,
+        uatStart:ph.uatStart, uatEnd:ph.uatEnd,
+        deploy:ph.deployDate,
+      }));
+
+      const draggable = !e.isInfra;
+      const bcellEvents = draggable
+        ? `onmousedown="onBarMouseDown(event,${e.id})" onmouseenter="showTT(event,'${ttData}')" onmousemove="moveTT(event)" onmouseleave="hideTT()"`
+        : `onmouseenter="showTT(event,'${ttData}')" onmousemove="moveTT(event)" onmouseleave="hideTT()"`;
+
+      html+=`
+      <tr class="${rowCls}" id="row-${e.id}">
+        <td class="lcell">
+          <div class="ename">${shortName}</div>
+          <div class="emeta">${e.sprints} sprint${e.sprints>1?'s':''} · S${e.s}${e.sprints>1?' – S'+endSpr:''}</div>
+          <span class="badge ${badgeCls}">${badgeTxt}</span>
+        </td>
+        <td class="bcell" id="bcell-${e.id}" ${bcellEvents}>
+          <div class="binner">
+            ${sprintLinesHTML}
+            ${todayHTML}
+            ${conflicted?'<div class="conflict-stripe"></div>':''}
+            <div class="bar-dev" style="left:${devLeft}%;width:${devWidth}%"></div>
+            <div class="bar-qa"  style="left:${qaLeft}%;width:${qaWidth}%"></div>
+            <div class="bar-uat" style="left:${uatLeft}%;width:${uatWidth}%"></div>
+            ${depLeft<=102?`<div class="deploy-pin" style="left:${depLeft}%"></div><div class="deploy-lbl" style="left:${depLeft}%">${fmt(ph.deployDate)}</div>`:''}
+          </div>
+        </td>
+      </tr>`;
+    }
+  }
+
+  // Month footer
+  html+=`<tr class="month-row"><td></td><td style="position:relative;padding:0"><div class="month-inner">`;
+  for(let m=0;m<=7;m++){
+    const d=new Date(START_DATE);d.setMonth(d.getMonth()+m);
+    const x=toLeft(d);
+    if(x>=0&&x<=100) html+=`<span class="month-lbl" style="left:${x}%">${d.toLocaleDateString('en-US',{month:'short',year:'2-digit'})}</span>`;
+  }
+  html+=`</div></td></tr>`;
+
+  document.getElementById('tbody').innerHTML=html;
+}
+
+// ── TOOLTIP ───────────────────────────────────────────────────────────────────
+function showTT(ev,enc){
+  if(drag) return;
+  const d=JSON.parse(decodeURIComponent(enc));
+  const tt=document.getElementById('tt');
+  tt.innerHTML=`
+    <div class="tt-title">${d.name}</div>
+    <div class="tt-row"><span class="tt-k">Priority</span><span class="tt-v">${d.pri}</span></div>
+    <div class="tt-row"><span class="tt-k">Sprints</span><span class="tt-v">S${d.startSpr}${d.sprints>1?' – S'+d.endSpr:''}</span></div>
+    <div class="tt-row"><span class="tt-k"><span class="tt-dot" style="background:var(--dev)"></span>Dev</span><span class="tt-v">${fmt(d.devStart)} – ${fmt(d.devEnd)}</span></div>
+    <div class="tt-row"><span class="tt-k"><span class="tt-dot" style="background:var(--qa)"></span>QA</span><span class="tt-v">${fmt(d.qaStart)} – ${fmt(d.qaEnd)}</span></div>
+    <div class="tt-row"><span class="tt-k"><span class="tt-dot" style="background:var(--uat)"></span>UAT</span><span class="tt-v">${fmt(d.uatStart)} – ${fmt(d.uatEnd)}</span></div>
+    <div class="tt-row"><span class="tt-k">Deploy</span><span class="tt-v tt-dep">${fmt(d.deploy)}</span></div>`;
+  tt.style.display='block';
+  moveTT(ev);
+}
+function moveTT(ev){const t=document.getElementById('tt');t.style.left=(ev.clientX+16)+'px';t.style.top=(ev.clientY-8)+'px'}
+function hideTT(){document.getElementById('tt').style.display='none'}
+
+// ── CONTROLS ──────────────────────────────────────────────────────────────────
+function setFilter(f,btn){
+  activeFilter=f;
+  document.querySelectorAll('.btn:not(.btn-adhoc):not(.btn-reset):not(.btn-undo)').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderGrid();
+}
+function toggleAdhoc(){
+  showAdhoc=true;
+  document.getElementById('adhocBtn').classList.add('on');
+  document.getElementById('resetBtn').style.display='inline-block';
+  document.getElementById('banner').classList.add('show');
+  renderGrid();
+}
+function resetAdhoc(){
+  showAdhoc=false;
+  document.getElementById('adhocBtn').classList.remove('on');
+  document.getElementById('resetBtn').style.display='none';
+  document.getElementById('banner').classList.remove('show');
+  renderGrid();
+}
+
+renderSprintHeader();
+renderGrid();
+</script>
+</body>
+</html>
